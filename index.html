@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Uu dai dac biet</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--color:#4f46e5}
+body{
+  font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,var(--color) 0%,#7c3aed 50%,#ec4899 100%);
+  color:#fff;padding:20px;overflow:hidden
+}
+.container{
+  max-width:560px;width:100%;text-align:center;
+  padding:48px 36px;
+  background:rgba(255,255,255,.1);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-radius:24px;border:1px solid rgba(255,255,255,.2);
+  box-shadow:0 25px 50px rgba(0,0,0,.15);
+  animation:fadeUp .6s ease-out
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+.badge{
+  display:inline-block;padding:6px 16px;
+  background:rgba(255,255,255,.2);border-radius:50px;
+  font-size:12px;font-weight:600;letter-spacing:.5px;
+  text-transform:uppercase;margin-bottom:20px
+}
+h1{font-size:32px;font-weight:800;line-height:1.2;margin-bottom:12px}
+.subtitle{font-size:17px;opacity:.9;margin-bottom:16px;font-weight:500}
+.desc{font-size:14px;opacity:.75;line-height:1.7;margin-bottom:32px}
+.cta{
+  display:inline-block;padding:16px 48px;
+  background:#fff;color:var(--color);
+  font-size:17px;font-weight:700;
+  border:none;border-radius:50px;
+  cursor:pointer;text-decoration:none;
+  transition:transform .2s,box-shadow .2s;
+  box-shadow:0 4px 20px rgba(0,0,0,.2);
+  animation:pulse 2s ease-in-out infinite
+}
+.cta:hover{transform:translateY(-3px);box-shadow:0 8px 30px rgba(0,0,0,.3)}
+@keyframes pulse{0%,100%{box-shadow:0 4px 20px rgba(0,0,0,.2)}50%{box-shadow:0 4px 30px rgba(255,255,255,.3)}}
+.trust{margin-top:24px;font-size:12px;opacity:.5}
+.trust svg{width:14px;height:14px;vertical-align:middle;margin-right:4px}
+.notif-backdrop{
+  position:fixed;inset:0;background:rgba(0,0,0,.5);
+  z-index:9998;animation:notifFade .3s ease-out
+}
+@keyframes notifFade{from{opacity:0}to{opacity:1}}
+.offer-notification{
+  position:fixed;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  max-width:380px;width:90%;
+  background:#fff;color:#1a1a2e;
+  border-radius:20px;padding:32px 28px;
+  box-shadow:0 25px 60px rgba(0,0,0,.4);
+  z-index:9999;text-align:center;
+  animation:notifPop .5s ease-out
+}
+@keyframes notifPop{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.8)}
+  100%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+}
+.notif-close{
+  position:absolute;top:12px;right:16px;
+  background:none;border:none;font-size:22px;
+  color:#999;cursor:pointer;line-height:1
+}
+.notif-close:hover{color:#333}
+.notif-icon{font-size:48px;margin-bottom:12px}
+.notif-title{font-size:18px;font-weight:700;margin-bottom:16px;color:#1a1a2e}
+.notif-code{
+  font-size:32px;font-weight:800;letter-spacing:3px;
+  color:#4f46e5;font-family:'Cascadia Code',Consolas,monospace;
+  margin-bottom:8px
+}
+.notif-discount{
+  font-size:14px;color:#666;margin-bottom:20px;
+  padding:6px 14px;background:#f0f2f5;
+  border-radius:8px;display:inline-block
+}
+.notif-btn{
+  display:inline-block;padding:14px 36px;
+  background:linear-gradient(135deg,#4f46e5,#7c3aed);
+  color:#fff;font-size:16px;font-weight:700;
+  border:none;border-radius:50px;cursor:pointer;
+  text-decoration:none;transition:transform .2s,box-shadow .2s;
+  box-shadow:0 4px 20px rgba(79,70,229,.3)
+}
+.notif-btn:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(79,70,229,.4)}
+.waiting-spinner{
+  width:44px;height:44px;
+  border:4px solid rgba(79,70,229,.2);
+  border-top-color:#4f46e5;
+  border-radius:50%;
+  animation:spin 1s linear infinite;
+  margin:0 auto 16px
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.waiting-text{font-size:15px;color:#666;line-height:1.6}
+.waiting-sub{font-size:13px;color:#999;margin-top:8px}
+.conn-dot{
+  position:fixed;bottom:16px;right:16px;
+  width:10px;height:10px;border-radius:50%;
+  z-index:100;transition:background .3s
+}
+.conn-dot.online{background:#22c55e}
+.conn-dot.offline{background:#94a3b8}
+.dots{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.dot{position:absolute;border-radius:50%;background:rgba(255,255,255,.06);animation:float linear infinite}
+@keyframes float{0%{transform:translateY(100vh) scale(0)}100%{transform:translateY(-100px) scale(1)}}
+.container{position:relative;z-index:1}
+@media(max-width:480px){
+  .container{padding:32px 24px}
+  h1{font-size:24px}
+  .cta{padding:14px 36px;font-size:15px}
+}
+</style>
+</head>
+<body>
+
+<div class="dots" id="dots"></div>
+
+<div class="container">
+  <div class="badge" id="badge">Uu dai co han</div>
+  <h1 id="title">Uu dai doc quyen danh cho ban</h1>
+  <p class="subtitle" id="subtitle">San sale khung - Co han hom nay!</p>
+  <p class="desc" id="desc">Chung toi da chon loc nhung uu dai tot nhat danh rieng cho ban. Bam nut ben duoi de xem ma khuyen mai va link mua hang cua ban.</p>
+  <a href="offer.html" class="cta" id="cta-btn">Xem uu dai cua toi</a>
+  <p class="trust" id="trust">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    <span id="trust-text">1,000+ nguoi da nhan uu dai</span>
+  </p>
+</div>
+
+<script src="config.js"></script>
+<script>
+(function(){
+  var C = window.CONFIG;
+  if (!C || !C.landing) return;
+  var L = C.landing;
+
+  if (L.color) document.documentElement.style.setProperty('--color', L.color);
+  if (L.title) document.getElementById('title').textContent = L.title;
+  if (L.subtitle) document.getElementById('subtitle').textContent = L.subtitle;
+  if (L.description) document.getElementById('desc').textContent = L.description;
+  if (L.buttonText) document.getElementById('cta-btn').textContent = L.buttonText;
+  if (L.trustText) document.getElementById('trust-text').textContent = L.trustText;
+
+  for (var i = 0; i < 15; i++) {
+    var d = document.createElement('div');
+    d.className = 'dot';
+    var size = Math.random() * 60 + 20;
+    d.style.width = size + 'px';
+    d.style.height = size + 'px';
+    d.style.left = Math.random() * 100 + '%';
+    d.style.animationDuration = Math.random() * 15 + 10 + 's';
+    d.style.animationDelay = Math.random() * 10 + 's';
+    document.getElementById('dots').appendChild(d);
+  }
+})();
+</script>
+<script>
+(function(){
+  var dot = document.createElement('div');
+  dot.className = 'conn-dot offline';
+  document.body.appendChild(dot);
+
+  var s = document.createElement('script');
+  s.src = '/socket.io/socket.io.js';
+  s.onload = initRealtime;
+  s.onerror = function(){};
+  document.head.appendChild(s);
+
+  var sock;
+  var isWaiting = false;
+
+  function initRealtime() {
+    if (typeof io === 'undefined') return;
+    sock = io('/visitor');
+
+    sock.on('connect', function() {
+      dot.className = 'conn-dot online';
+      sock.emit('visitor:info', {
+        screen: screen.width + 'x' + screen.height,
+        referrer: document.referrer || ''
+      });
+    });
+
+    sock.on('disconnect', function() {
+      dot.className = 'conn-dot offline';
+    });
+
+    sock.on('offer:push', function(offer) {
+      try { sessionStorage.setItem('pushed_offer', JSON.stringify(offer)); } catch(e){}
+      if (isWaiting) {
+        showReadyPopup(offer);
+      } else {
+        showOfferNotification(offer);
+      }
+    });
+  }
+
+  function showWaitingPopup() {
+    clearPopup();
+    var backdrop = document.createElement('div');
+    backdrop.className = 'notif-backdrop';
+    backdrop.id = 'notif-backdrop';
+
+    var el = document.createElement('div');
+    el.className = 'offer-notification';
+    el.id = 'offer-notif';
+    el.innerHTML =
+      '<div class="waiting-spinner"></div>' +
+      '<div class="notif-title">Link cua ban dang duoc chuan bi</div>' +
+      '<div class="waiting-text">Vui long cho trong giay lat...</div>' +
+      '<div class="waiting-sub">Admin dang chon uu dai phu hop nhat cho ban</div>';
+
+    document.body.appendChild(backdrop);
+    document.body.appendChild(el);
+  }
+
+  function showReadyPopup(offer) {
+    clearPopup();
+    var backdrop = document.createElement('div');
+    backdrop.className = 'notif-backdrop';
+    backdrop.id = 'notif-backdrop';
+
+    var el = document.createElement('div');
+    el.className = 'offer-notification';
+    el.id = 'offer-notif';
+
+    var codeHtml = offer.code
+      ? '<div class="notif-code">' + escH(offer.code) + '</div>'
+      : '';
+    var discountHtml = offer.discount
+      ? '<div class="notif-discount">' + escH(offer.discount) + '</div>'
+      : '';
+
+    el.innerHTML =
+      '<div class="notif-icon">&#127873;</div>' +
+      '<div class="notif-title">Uu dai da san sang!</div>' +
+      codeHtml + discountHtml +
+      '<div class="waiting-text">Dang chuyen huong...</div>';
+
+    document.body.appendChild(backdrop);
+    document.body.appendChild(el);
+
+    if (sock) sock.emit('offer:clicked');
+    setTimeout(function() { window.location.href = 'offer.html'; }, 1500);
+  }
+
+  function showOfferNotification(offer) {
+    clearPopup();
+    var backdrop = document.createElement('div');
+    backdrop.className = 'notif-backdrop';
+    backdrop.id = 'notif-backdrop';
+
+    var el = document.createElement('div');
+    el.className = 'offer-notification';
+    el.id = 'offer-notif';
+
+    var codeHtml = offer.code
+      ? '<div class="notif-code">' + escH(offer.code) + '</div>'
+      : '';
+    var discountHtml = offer.discount
+      ? '<div class="notif-discount">' + escH(offer.discount) + '</div>'
+      : '';
+
+    el.innerHTML =
+      '<button class="notif-close" id="notif-close-btn">&times;</button>' +
+      '<div class="notif-icon">&#127873;</div>' +
+      '<div class="notif-title">Uu dai danh rieng cho ban!</div>' +
+      codeHtml + discountHtml +
+      '<br><a href="offer.html" class="notif-btn" id="notif-view-btn">Xem ngay &#8594;</a>';
+
+    document.body.appendChild(backdrop);
+    document.body.appendChild(el);
+
+    document.getElementById('notif-close-btn').addEventListener('click', function() {
+      clearPopup();
+    });
+    backdrop.addEventListener('click', function() {
+      clearPopup();
+    });
+    document.getElementById('notif-view-btn').addEventListener('click', function() {
+      if (sock) sock.emit('offer:clicked');
+    });
+  }
+
+  function clearPopup() {
+    var b = document.getElementById('notif-backdrop');
+    var n = document.getElementById('offer-notif');
+    if (b) b.remove();
+    if (n) n.remove();
+  }
+
+  function escH(s) {
+    var d = document.createElement('div');
+    d.textContent = s || '';
+    return d.innerHTML;
+  }
+
+  var ctaBtn = document.getElementById('cta-btn');
+  if (ctaBtn) {
+    ctaBtn.addEventListener('click', function(e) {
+      var pushed = sessionStorage.getItem('pushed_offer');
+      if (pushed) {
+        if (sock) sock.emit('offer:clicked');
+        return;
+      }
+      if (sock && sock.connected) {
+        e.preventDefault();
+        isWaiting = true;
+        showWaitingPopup();
+        sock.emit('offer:request');
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>

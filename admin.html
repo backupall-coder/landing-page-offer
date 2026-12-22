@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin - Quan li uu dai</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0f172a;--card:#1e293b;--border:#334155;
+  --text:#e2e8f0;--muted:#94a3b8;--accent:#6366f1;
+  --green:#22c55e;--yellow:#eab308;--blue:#3b82f6;--red:#ef4444
+}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+.header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 24px;background:var(--card);
+  border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:100
+}
+.header h1{font-size:18px;font-weight:700}
+.online-badge{
+  display:flex;align-items:center;gap:8px;
+  padding:6px 14px;background:rgba(34,197,94,.15);
+  color:var(--green);border-radius:50px;
+  font-size:13px;font-weight:600
+}
+.online-dot{
+  width:8px;height:8px;background:var(--green);
+  border-radius:50%;animation:blink 2s infinite
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+.main{max-width:900px;margin:0 auto;padding:24px}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px}
+.stat-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:12px;padding:16px 20px;text-align:center
+}
+.stat-value{font-size:28px;font-weight:800}
+.stat-label{font-size:12px;color:var(--muted);margin-top:4px}
+
+.broadcast{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:12px;padding:20px;margin-bottom:24px
+}
+.broadcast h3{
+  font-size:13px;color:var(--muted);margin-bottom:12px;
+  text-transform:uppercase;letter-spacing:.5px
+}
+.broadcast-row{display:flex;gap:10px}
+.broadcast select,.broadcast button{
+  padding:10px 16px;border-radius:8px;font-size:14px;font-family:inherit
+}
+.broadcast select{
+  flex:1;background:var(--bg);color:var(--text);border:1px solid var(--border)
+}
+.broadcast button{
+  background:var(--accent);color:#fff;border:none;
+  cursor:pointer;font-weight:600;white-space:nowrap
+}
+.broadcast button:hover{opacity:.85}
+
+.section-title{
+  font-size:13px;color:var(--muted);text-transform:uppercase;
+  letter-spacing:.5px;margin-bottom:12px
+}
+
+.visitor-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:12px;padding:16px 20px;margin-bottom:10px;
+  animation:slideIn .3s ease-out
+}
+@keyframes slideIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+
+.visitor-header{
+  display:flex;align-items:center;justify-content:space-between;margin-bottom:8px
+}
+.visitor-id{
+  font-family:'Cascadia Code',Consolas,monospace;
+  font-weight:700;font-size:14px
+}
+.visitor-meta{font-size:12px;color:var(--muted);margin-bottom:12px}
+.visitor-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.visitor-actions select{
+  flex:1;min-width:140px;padding:8px 12px;background:var(--bg);
+  color:var(--text);border:1px solid var(--border);
+  border-radius:8px;font-size:13px;font-family:inherit
+}
+
+.btn{
+  padding:8px 16px;border:none;border-radius:8px;
+  font-size:13px;font-weight:600;cursor:pointer;
+  font-family:inherit;transition:opacity .2s
+}
+.btn:hover{opacity:.85}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-secondary{background:var(--border);color:var(--text)}
+.btn-sm{padding:6px 12px;font-size:12px}
+
+.status-badge{font-size:11px;padding:3px 10px;border-radius:50px;font-weight:600}
+.status-waiting{background:rgba(234,179,8,.15);color:var(--yellow)}
+.status-requesting{background:rgba(249,115,22,.15);color:#f97316}
+.status-sent{background:rgba(34,197,94,.15);color:var(--green)}
+.status-clicked{background:rgba(59,130,246,.15);color:var(--blue)}
+
+.visitor-card.requesting{border-color:#f97316;box-shadow:0 0 0 1px rgba(249,115,22,.2)}
+
+.inline-inputs{margin-top:10px}
+.input-inline{
+  width:100%;padding:10px 14px;background:var(--bg);
+  color:var(--text);border:1px solid var(--border);
+  border-radius:8px;font-size:13px;font-family:inherit;margin-bottom:8px
+}
+.input-inline::placeholder{color:var(--muted)}
+.input-inline:focus{border-color:var(--accent);outline:none}
+.quick-fills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{
+  padding:5px 12px;background:var(--bg);color:var(--muted);
+  border:1px solid var(--border);border-radius:50px;
+  font-size:11px;cursor:pointer;font-family:inherit;transition:all .2s
+}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.requesting-label{
+  font-size:12px;color:#f97316;font-weight:600;
+  margin-bottom:10px;display:flex;align-items:center;gap:6px
+}
+.requesting-label::before{
+  content:'';width:8px;height:8px;background:#f97316;
+  border-radius:50%;animation:blink 1s infinite
+}
+
+.sent-info{
+  font-size:12px;color:var(--muted);margin-top:10px;
+  padding:10px 14px;background:var(--bg);border-radius:8px;
+  word-break:break-all
+}
+.sent-info strong{color:var(--green)}
+.sent-info a{color:var(--blue);text-decoration:none}
+.sent-info a:hover{text-decoration:underline}
+
+.empty{text-align:center;padding:60px 20px;color:var(--muted)}
+.empty-icon{font-size:48px;margin-bottom:16px;opacity:.3}
+
+.modal{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,.6);z-index:200;
+  align-items:center;justify-content:center
+}
+.modal.active{display:flex}
+.modal-content{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:28px;width:90%;max-width:440px;
+  animation:fadeUp .3s ease-out
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.modal-content h3{margin-bottom:20px;font-size:18px}
+.modal-content input{
+  width:100%;padding:12px 16px;background:var(--bg);
+  color:var(--text);border:1px solid var(--border);
+  border-radius:8px;font-size:14px;font-family:inherit;margin-bottom:10px
+}
+.modal-content input::placeholder{color:var(--muted)}
+.modal-actions{display:flex;gap:10px;margin-top:16px}
+.modal-actions .btn{flex:1;padding:12px}
+
+.toast{
+  position:fixed;top:20px;right:20px;
+  background:var(--green);color:#fff;
+  padding:12px 20px;border-radius:10px;
+  font-size:14px;font-weight:600;z-index:300;
+  animation:slideRight .3s ease-out
+}
+@keyframes slideRight{from{opacity:0;transform:translateX(50px)}to{opacity:1;transform:translateX(0)}}
+
+.conn-status{
+  font-size:12px;padding:6px 14px;border-radius:50px;
+  display:inline-flex;align-items:center;gap:6px
+}
+.conn-ok{background:rgba(34,197,94,.15);color:var(--green)}
+.conn-err{background:rgba(239,68,68,.15);color:var(--red)}
+
+@media(max-width:600px){
+  .stats{grid-template-columns:repeat(3,1fr);gap:8px}
+  .stat-card{padding:12px}
+  .stat-value{font-size:22px}
+  .visitor-actions{flex-direction:column}
+  .visitor-actions select{width:100%}
+  .broadcast-row{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Bang Quan Li Uu Dai</h1>
+  <div class="online-badge">
+    <div class="online-dot"></div>
+    <span id="online-count">0</span> truc tuyen
+  </div>
+</div>
+
+<div class="main">
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-value" id="stat-online" style="color:var(--green)">0</div>
+      <div class="stat-label">Dang truc tuyen</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="stat-sent" style="color:var(--accent)">0</div>
+      <div class="stat-label">Da gui uu dai</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="stat-clicked" style="color:var(--blue)">0</div>
+      <div class="stat-label">Da xem offer</div>
+    </div>
+  </div>
+
+  <div class="broadcast">
+    <h3>Gui nhanh cho tat ca phien dang cho</h3>
+    <div class="broadcast-row">
+      <select id="broadcast-select"></select>
+      <button onclick="broadcastOffer()">Gui tat ca</button>
+    </div>
+  </div>
+
+  <div class="section-title">Phien truy cap</div>
+  <div id="visitors"></div>
+  <div id="empty" class="empty">
+    <div class="empty-icon">&#128225;</div>
+    <p>Chua co phien truy cap nao.<br>Dang cho khach truy cap...</p>
+  </div>
+</div>
+
+<div class="modal" id="custom-modal">
+  <div class="modal-content">
+    <h3>Gui uu dai tuy chinh</h3>
+    <input id="custom-link" placeholder="Link affiliate (VD: https://shope.ee/...)">
+    <input id="custom-code" placeholder="Ma khuyen mai (VD: GIAM10K)">
+    <input id="custom-discount" placeholder="Mo ta (VD: Giam 10K cho don tu 100K)">
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal()">Huy</button>
+      <button class="btn btn-primary" onclick="sendCustom()">Gui</button>
+    </div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+var socket = io('/admin');
+var visitors = {};
+var currentTarget = null;
+var offers = window.OFFERS || [];
+
+function esc(s) {
+  if (!s) return '';
+  var d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+var bsel = document.getElementById('broadcast-select');
+offers.forEach(function(o, i) {
+  var opt = document.createElement('option');
+  opt.value = i;
+  opt.textContent = o.label + ' | ' + o.code + ' | ' + o.discount;
+  bsel.appendChild(opt);
+});
+
+socket.on('visitors:list', function(list) {
+  visitors = {};
+  list.forEach(function(v) { visitors[v.id] = v; });
+  renderAll();
+});
+
+socket.on('visitor:join', function(v) {
+  visitors[v.id] = v;
+  renderAll();
+  playSound();
+  showToast('Phien moi: #' + esc(v.shortId));
+});
+
+socket.on('visitor:leave', function(id) {
+  delete visitors[id];
+  renderAll();
+});
+
+socket.on('visitor:update', function(v) {
+  visitors[v.id] = v;
+  renderAll();
+});
+
+function renderAll() {
+  var container = document.getElementById('visitors');
+  var list = Object.values(visitors);
+
+  document.getElementById('stat-online').textContent = list.length;
+  document.getElementById('online-count').textContent = list.length;
+  document.getElementById('stat-sent').textContent = list.filter(function(v) { return v.status === 'sent'; }).length;
+  document.getElementById('stat-clicked').textContent = list.filter(function(v) { return v.status === 'clicked'; }).length;
+
+  document.getElementById('empty').style.display = list.length ? 'none' : 'block';
+
+  list.sort(function(a, b) {
+    var order = { waiting: 0, sent: 1, clicked: 2 };
+    var d = (order[a.status] || 0) - (order[b.status] || 0);
+    return d !== 0 ? d : b.connectedAt - a.connectedAt;
+  });
+
+  container.innerHTML = '';
+  list.forEach(function(v) { container.appendChild(createCard(v)); });
+}
+
+function createCard(v) {
+  var card = document.createElement('div');
+  card.className = 'visitor-card';
+
+  var statusClass = 'status-' + v.status;
+  var statusMap = { waiting: 'Dang cho', requesting: 'Yeu cau uu dai', sent: 'Da gui', clicked: 'Da xem' };
+  var statusText = statusMap[v.status] || v.status;
+  var timeAgo = getTimeAgo(v.connectedAt);
+  var browser = parseBrowser(v.ua);
+
+  var html = '<div class="visitor-header">' +
+    '<span class="visitor-id">#' + esc(v.shortId) + '</span>' +
+    '<span class="status-badge ' + statusClass + '">' + statusText + '</span>' +
+  '</div>' +
+  '<div class="visitor-meta">' + esc(browser) + ' &middot; ' + esc(timeAgo) +
+    (v.screen ? ' &middot; ' + esc(v.screen) : '') +
+    (v.referrer ? ' &middot; tu ' + esc(v.referrer) : '') +
+  '</div>';
+
+  if (v.status === 'requesting') {
+    card.className += ' requesting';
+  }
+
+  if (v.status === 'waiting' || v.status === 'requesting') {
+    if (v.status === 'requesting') {
+      html += '<div class="requesting-label">Khach dang cho uu dai!</div>';
+    }
+    if (offers.length) {
+      html += '<div class="quick-fills">';
+      offers.forEach(function(o, i) {
+        html += '<button class="chip" onclick="quickFill(\'' + esc(v.id) + '\',' + i + ')">' + esc(o.label) + '</button>';
+      });
+      html += '</div>';
+    }
+    html += '<div class="inline-inputs">' +
+      '<input id="link-' + esc(v.id) + '" class="input-inline" placeholder="Link affiliate (VD: https://shope.ee/...)">' +
+      '<div style="display:flex;gap:8px">' +
+        '<input id="code-' + esc(v.id) + '" class="input-inline" placeholder="Ma khuyen mai" style="flex:1">' +
+        '<input id="disc-' + esc(v.id) + '" class="input-inline" placeholder="Mo ta giam gia" style="flex:1">' +
+      '</div>' +
+      '<button class="btn btn-primary" style="width:100%" onclick="sendManual(\'' + esc(v.id) + '\')">Gui uu dai</button>' +
+    '</div>';
+  } else if (v.offer) {
+    html += '<div class="sent-info">' +
+      'Ma: <strong>' + esc(v.offer.code) + '</strong> &middot; ' +
+      'Link: <a href="' + esc(v.offer.link) + '" target="_blank" rel="noopener">' + esc(truncate(v.offer.link, 45)) + '</a>' +
+      (v.offer.discount ? ' &middot; ' + esc(v.offer.discount) : '') +
+    '</div>' +
+    '<div style="margin-top:8px">' +
+      '<button class="btn btn-secondary btn-sm" onclick="resend(\'' + esc(v.id) + '\')">Gui lai</button>' +
+    '</div>';
+  }
+
+  card.innerHTML = html;
+  return card;
+}
+
+function sendManual(visitorId) {
+  var link = document.getElementById('link-' + visitorId).value.trim();
+  var code = document.getElementById('code-' + visitorId).value.trim();
+  var discount = document.getElementById('disc-' + visitorId).value.trim();
+
+  if (!link) { showToast('Vui long nhap link affiliate'); return; }
+
+  socket.emit('offer:send', {
+    visitorId: visitorId,
+    offer: { link: link, code: code, discount: discount, label: 'Thu cong' }
+  });
+}
+
+function quickFill(visitorId, idx) {
+  var o = offers[idx];
+  if (!o) return;
+  var linkEl = document.getElementById('link-' + visitorId);
+  var codeEl = document.getElementById('code-' + visitorId);
+  var discEl = document.getElementById('disc-' + visitorId);
+  if (linkEl) linkEl.value = o.link;
+  if (codeEl) codeEl.value = o.code;
+  if (discEl) discEl.value = o.discount || '';
+}
+
+function resend(visitorId) {
+  var v = visitors[visitorId];
+  if (!v) return;
+  v.status = 'waiting';
+  v.offer = null;
+  renderAll();
+}
+
+function broadcastOffer() {
+  var sel = document.getElementById('broadcast-select');
+  var idx = parseInt(sel.value);
+  var offer = offers[idx];
+  if (!offer) return;
+
+  var waitingCount = Object.values(visitors).filter(function(v) { return v.status === 'waiting'; }).length;
+  if (waitingCount === 0) { showToast('Khong co phien nao dang cho'); return; }
+
+  socket.emit('offer:broadcast', {
+    offer: { link: offer.link, code: offer.code, discount: offer.discount, label: offer.label }
+  });
+  showToast('Da gui cho ' + waitingCount + ' phien');
+}
+
+function sendCustom() {
+  if (!currentTarget) return;
+  var link = document.getElementById('custom-link').value.trim();
+  var code = document.getElementById('custom-code').value.trim();
+  var discount = document.getElementById('custom-discount').value.trim();
+
+  if (!link) { alert('Vui long nhap link affiliate'); return; }
+
+  socket.emit('offer:send', {
+    visitorId: currentTarget,
+    offer: { link: link, code: code, discount: discount, label: 'Tuy chinh' }
+  });
+  closeModal();
+}
+
+function closeModal() {
+  document.getElementById('custom-modal').classList.remove('active');
+  document.getElementById('custom-link').value = '';
+  document.getElementById('custom-code').value = '';
+  document.getElementById('custom-discount').value = '';
+  currentTarget = null;
+}
+
+function getTimeAgo(ts) {
+  var diff = Math.floor((Date.now() - ts) / 1000);
+  if (diff < 60) return diff + ' giay truoc';
+  if (diff < 3600) return Math.floor(diff / 60) + ' phut truoc';
+  return Math.floor(diff / 3600) + ' gio truoc';
+}
+
+function parseBrowser(ua) {
+  if (!ua) return 'Unknown';
+  if (ua.indexOf('Edg') > -1) return 'Edge';
+  if (ua.indexOf('Chrome') > -1) return 'Chrome';
+  if (ua.indexOf('Firefox') > -1) return 'Firefox';
+  if (ua.indexOf('Safari') > -1) return 'Safari';
+  return 'Other';
+}
+
+function truncate(s, n) {
+  return s && s.length > n ? s.substr(0, n) + '...' : s || '';
+}
+
+function playSound() {
+  try {
+    var ctx = new (window.AudioContext || window.webkitAudioContext)();
+    var o = ctx.createOscillator();
+    var g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.type = 'sine'; o.frequency.value = 880;
+    g.gain.value = 0.08;
+    o.start(); o.stop(ctx.currentTime + 0.12);
+  } catch(e){}
+}
+
+function showToast(msg) {
+  var t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(function() { t.remove(); }, 3000);
+}
+
+setInterval(renderAll, 30000);
+</script>
+</body>
+</html>

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Uu dai cua ban</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--color:#4f46e5}
+body{
+  font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:#f0f2f5;color:#1a1a2e;padding:20px
+}
+.container{
+  max-width:480px;width:100%;
+  animation:fadeUp .5s ease-out
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.card{
+  background:#fff;border-radius:20px;
+  box-shadow:0 4px 24px rgba(0,0,0,.08);
+  overflow:hidden
+}
+.card-header{
+  background:linear-gradient(135deg,var(--color),#7c3aed);
+  color:#fff;padding:28px 32px;text-align:center
+}
+.card-header h1{font-size:22px;font-weight:700;margin-bottom:4px}
+.card-header p{font-size:13px;opacity:.85}
+.card-body{padding:28px 32px}
+.section{margin-bottom:24px}
+.section:last-child{margin-bottom:0}
+.section-label{
+  font-size:11px;text-transform:uppercase;letter-spacing:1px;
+  color:#888;font-weight:600;margin-bottom:10px
+}
+.code-box{
+  display:flex;align-items:center;gap:12px;
+  padding:16px 20px;
+  background:#f8f9fa;border:2px dashed var(--color);
+  border-radius:12px
+}
+.code-value{
+  flex:1;font-size:28px;font-weight:800;
+  letter-spacing:3px;color:var(--color);
+  font-family:'Cascadia Code',Consolas,monospace
+}
+.code-discount{
+  font-size:13px;color:#666;margin-top:8px;
+  padding:6px 12px;background:#f0f2f5;border-radius:8px;
+  display:inline-block
+}
+.copy-btn{
+  padding:10px 18px;
+  background:var(--color);color:#fff;
+  border:none;border-radius:10px;
+  font-size:13px;font-weight:600;
+  cursor:pointer;transition:all .2s;
+  font-family:inherit;white-space:nowrap
+}
+.copy-btn:hover{opacity:.85;transform:scale(1.03)}
+.copy-btn.copied{background:#059669}
+.link-btn{
+  display:block;width:100%;padding:16px;
+  background:var(--color);color:#fff;
+  font-size:16px;font-weight:700;
+  border:none;border-radius:14px;
+  cursor:pointer;text-decoration:none;
+  text-align:center;transition:all .2s;
+  box-shadow:0 4px 15px rgba(79,70,229,.3)
+}
+.link-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(79,70,229,.4)}
+.link-btn svg{width:18px;height:18px;vertical-align:middle;margin-left:8px}
+.steps{
+  display:flex;gap:8px;margin-bottom:24px;
+  padding:16px;background:#fefce8;border-radius:12px;
+  font-size:13px;color:#854d0e;line-height:1.6
+}
+.steps svg{width:20px;height:20px;flex-shrink:0;margin-top:2px;color:#ca8a04}
+.steps ol{margin:0;padding-left:20px}
+.steps li{margin-bottom:4px}
+.steps li:last-child{margin-bottom:0}
+.back-link{
+  display:block;text-align:center;margin-top:16px;
+  font-size:13px;color:#888;text-decoration:none
+}
+.back-link:hover{color:var(--color)}
+.error-state{text-align:center;padding:40px 20px;color:#888}
+.error-state svg{width:48px;height:48px;margin-bottom:12px;color:#ccc}
+.error-state p{margin-bottom:16px;font-size:14px}
+@media(max-width:480px){
+  .card-header{padding:24px 20px}
+  .card-body{padding:24px 20px}
+  .code-value{font-size:22px;letter-spacing:2px}
+  .code-box{padding:12px 16px}
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="card">
+    <div class="card-header">
+      <h1 id="header-title">Uu dai cua ban</h1>
+      <p id="header-sub">Ma khuyen mai va link mua hang duoc tao rieng cho ban</p>
+    </div>
+    <div class="card-body" id="offer-content">
+      <div class="steps">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+        <ol>
+          <li>Copy ma khuyen mai ben duoi</li>
+          <li>Bam vao nut "Mua hang ngay"</li>
+          <li>Dan ma khuyen mai khi thanh toan</li>
+        </ol>
+      </div>
+
+      <div class="section">
+        <div class="section-label">Ma khuyen mai cua ban</div>
+        <div class="code-box">
+          <div>
+            <div class="code-value" id="promo-code">---</div>
+            <div class="code-discount" id="promo-discount"></div>
+          </div>
+          <button class="copy-btn" id="copy-btn" onclick="copyCode()">Copy</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-label">Link mua hang cua ban</div>
+        <a href="#" class="link-btn" id="buy-link" target="_blank" rel="noopener">
+          Mua hang ngay
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+  <a href="index.html" class="back-link">&larr; Quay lai trang chinh</a>
+</div>
+
+<div id="error-tpl" style="display:none">
+  <div class="error-state">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+    <p>Khong tim thay uu dai. Vui long quay lai trang chinh de nhan uu dai moi.</p>
+    <a href="index.html" class="link-btn" style="display:inline-block;width:auto;padding:12px 32px;font-size:14px">Quay lai</a>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script>
+(function(){
+  var offers = window.OFFERS;
+  var C = window.CONFIG || {};
+  var key = C.storageKey || 'aff_offer';
+  var hours = C.sessionHours || 24;
+  var method = C.method || 'weighted-random';
+  var color = (C.landing && C.landing.color) || '#4f46e5';
+
+  document.documentElement.style.setProperty('--color', color);
+
+  var pushed = null;
+  try { pushed = JSON.parse(sessionStorage.getItem('pushed_offer')); } catch(e){}
+
+  if (pushed && pushed.link) {
+    document.getElementById('promo-code').textContent = pushed.code || '---';
+    if (pushed.discount) {
+      document.getElementById('promo-discount').textContent = pushed.discount;
+      document.getElementById('promo-discount').style.display = 'inline-block';
+    } else {
+      document.getElementById('promo-discount').style.display = 'none';
+    }
+    document.getElementById('buy-link').href = pushed.link;
+    notifyClicked();
+    return;
+  }
+
+  if (!offers || !offers.length) {
+    showError(); return;
+  }
+
+  var active = offers.filter(function(o){ return o.link; });
+  if (!active.length) { showError(); return; }
+
+  var offer = getSessionOffer(active, key, hours, method);
+  if (!offer) { showError(); return; }
+
+  document.getElementById('promo-code').textContent = offer.code || '---';
+  if (offer.discount) {
+    document.getElementById('promo-discount').textContent = offer.discount;
+    document.getElementById('promo-discount').style.display = 'inline-block';
+  } else {
+    document.getElementById('promo-discount').style.display = 'none';
+  }
+  document.getElementById('buy-link').href = offer.link;
+
+  function getSessionOffer(list, storageKey, sessionHours, method) {
+    var sessionMs = sessionHours * 3600000;
+    if (sessionMs > 0) {
+      try {
+        var saved = JSON.parse(localStorage.getItem(storageKey));
+        if (saved && typeof saved.idx === 'number' && (Date.now() - saved.t) < sessionMs) {
+          if (saved.idx < list.length) return list[saved.idx];
+        }
+      } catch(e){}
+    }
+    var idx = pickIndex(list, method);
+    if (sessionMs > 0) {
+      try { localStorage.setItem(storageKey, JSON.stringify({idx: idx, t: Date.now()})); } catch(e){}
+    }
+    return list[idx];
+  }
+
+  function pickIndex(list, method) {
+    if (method === 'random') return Math.floor(Math.random() * list.length);
+    if (method === 'round-robin') {
+      var rrKey = key + '_rr';
+      var idx = 0;
+      try { idx = parseInt(localStorage.getItem(rrKey)) || 0; } catch(e){}
+      var result = idx % list.length;
+      try { localStorage.setItem(rrKey, String((idx + 1) % list.length)); } catch(e){}
+      return result;
+    }
+    var total = list.reduce(function(s,o){ return s + (o.weight || 1); }, 0);
+    var r = Math.random() * total;
+    for (var i = 0; i < list.length; i++) {
+      r -= (list[i].weight || 1);
+      if (r <= 0) return i;
+    }
+    return list.length - 1;
+  }
+
+  function notifyClicked() {
+    var s = document.createElement('script');
+    s.src = '/socket.io/socket.io.js';
+    s.onload = function() {
+      if (typeof io === 'undefined') return;
+      var sock = io('/visitor');
+      sock.on('connect', function() { sock.emit('offer:clicked'); });
+    };
+    s.onerror = function(){};
+    document.head.appendChild(s);
+  }
+
+  function showError() {
+    document.getElementById('offer-content').innerHTML = document.getElementById('error-tpl').innerHTML;
+  }
+})();
+
+function copyCode() {
+  var code = document.getElementById('promo-code').textContent;
+  if (!code || code === '---') return;
+  var btn = document.getElementById('copy-btn');
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(code).then(function(){
+      btn.textContent = 'Da copy!';
+      btn.classList.add('copied');
+      setTimeout(function(){ btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+    });
+  } else {
+    var ta = document.createElement('textarea');
+    ta.value = code; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    btn.textContent = 'Da copy!';
+    btn.classList.add('copied');
+    setTimeout(function(){ btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+  }
+}
+</script>
+</body>
+</html>
