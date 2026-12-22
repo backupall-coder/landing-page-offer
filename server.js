@@ -12,11 +12,16 @@ const visitors = new Map();
 
 io.of('/visitor').on('connection', (socket) => {
   const id = socket.id;
+  const fwd = socket.handshake.headers['x-forwarded-for'];
+  const rawIp = fwd ? fwd.split(',')[0].trim() : socket.handshake.address;
+  const ip = rawIp.replace(/^::ffff:/, '');
   const info = {
     id,
     shortId: id.slice(0, 8),
     connectedAt: Date.now(),
     ua: socket.handshake.headers['user-agent'] || '',
+    ip,
+    lang: socket.handshake.headers['accept-language'] || '',
     status: 'waiting',
     offer: null
   };

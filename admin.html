@@ -324,13 +324,19 @@ function createCard(v) {
   var timeAgo = getTimeAgo(v.connectedAt);
   var browser = parseBrowser(v.ua);
 
+  var lang = parseLang(v.lang);
+
   var html = '<div class="visitor-header">' +
     '<span class="visitor-id">#' + esc(v.shortId) + '</span>' +
     '<span class="status-badge ' + statusClass + '">' + statusText + '</span>' +
   '</div>' +
   '<div class="visitor-meta">' + esc(browser) + ' &middot; ' + esc(timeAgo) +
     (v.screen ? ' &middot; ' + esc(v.screen) : '') +
-    (v.referrer ? ' &middot; tu ' + esc(v.referrer) : '') +
+  '</div>' +
+  '<div class="visitor-meta">' +
+    (v.ip ? '&#127760; ' + esc(v.ip) : '') +
+    (lang ? ' &middot; &#128172; ' + esc(lang) : '') +
+    (v.referrer ? ' &middot; &#128279; ' + esc(v.referrer) : '') +
   '</div>';
 
   if (v.status === 'requesting') {
@@ -450,11 +456,36 @@ function getTimeAgo(ts) {
 
 function parseBrowser(ua) {
   if (!ua) return 'Unknown';
-  if (ua.indexOf('Edg') > -1) return 'Edge';
-  if (ua.indexOf('Chrome') > -1) return 'Chrome';
-  if (ua.indexOf('Firefox') > -1) return 'Firefox';
-  if (ua.indexOf('Safari') > -1) return 'Safari';
-  return 'Other';
+  var browser = 'Other', version = '';
+  if (ua.indexOf('Edg/') > -1) {
+    browser = 'Edge';
+    version = (ua.match(/Edg\/([\d.]+)/) || [])[1] || '';
+  } else if (ua.indexOf('OPR/') > -1 || ua.indexOf('Opera') > -1) {
+    browser = 'Opera';
+    version = (ua.match(/OPR\/([\d.]+)/) || [])[1] || '';
+  } else if (ua.indexOf('Chrome/') > -1) {
+    browser = 'Chrome';
+    version = (ua.match(/Chrome\/([\d.]+)/) || [])[1] || '';
+  } else if (ua.indexOf('Firefox/') > -1) {
+    browser = 'Firefox';
+    version = (ua.match(/Firefox\/([\d.]+)/) || [])[1] || '';
+  } else if (ua.indexOf('Safari/') > -1) {
+    browser = 'Safari';
+    version = (ua.match(/Version\/([\d.]+)/) || [])[1] || '';
+  }
+  var os = 'Unknown OS';
+  if (ua.indexOf('Windows') > -1) os = 'Windows';
+  else if (ua.indexOf('Mac OS') > -1) os = 'macOS';
+  else if (ua.indexOf('Android') > -1) os = 'Android';
+  else if (ua.indexOf('iPhone') > -1 || ua.indexOf('iPad') > -1) os = 'iOS';
+  else if (ua.indexOf('Linux') > -1) os = 'Linux';
+  var v = version ? version.split('.').slice(0, 2).join('.') : '';
+  return browser + (v ? ' ' + v : '') + ' / ' + os;
+}
+
+function parseLang(lang) {
+  if (!lang) return '';
+  return lang.split(',')[0].split(';')[0].trim();
 }
 
 function truncate(s, n) {
