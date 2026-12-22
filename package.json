@@ -6,6 +6,7 @@
   },
   "dependencies": {
     "express": "^4.21.0",
+    "geoip-lite": "^2.0.3",
     "socket.io": "^4.8.1"
   }
 }

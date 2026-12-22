@@ -2,6 +2,8 @@ const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
 
+const geoip = require('geoip-lite');
+
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
@@ -21,10 +23,18 @@ io.of('/visitor').on('connection', (socket) => {
     connectedAt: Date.now(),
     ua: socket.handshake.headers['user-agent'] || '',
     ip,
+    country: '',
     lang: socket.handshake.headers['accept-language'] || '',
     status: 'waiting',
     offer: null
   };
+  const geo = geoip.lookup(ip);
+  if (geo) {
+    info.country = geo.country || '';
+    info.city = geo.city || '';
+    info.region = geo.region || '';
+  }
+
   visitors.set(id, info);
 
   io.of('/admin').emit('visitor:join', info);

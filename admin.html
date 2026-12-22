@@ -325,6 +325,7 @@ function createCard(v) {
   var browser = parseBrowser(v.ua);
 
   var lang = parseLang(v.lang);
+  var location = formatLocation(v);
 
   var html = '<div class="visitor-header">' +
     '<span class="visitor-id">#' + esc(v.shortId) + '</span>' +
@@ -335,6 +336,7 @@ function createCard(v) {
   '</div>' +
   '<div class="visitor-meta">' +
     (v.ip ? '&#127760; ' + esc(v.ip) : '') +
+    (location ? ' &middot; ' + location : '') +
     (lang ? ' &middot; &#128172; ' + esc(lang) : '') +
     (v.referrer ? ' &middot; &#128279; ' + esc(v.referrer) : '') +
   '</div>';
@@ -486,6 +488,20 @@ function parseBrowser(ua) {
 function parseLang(lang) {
   if (!lang) return '';
   return lang.split(',')[0].split(';')[0].trim();
+}
+
+function countryFlag(code) {
+  if (!code || code.length !== 2) return '';
+  var a = 0x1F1E6;
+  return String.fromCodePoint(a + code.charCodeAt(0) - 65, a + code.charCodeAt(1) - 65);
+}
+
+function formatLocation(v) {
+  if (!v.country) return '';
+  var flag = countryFlag(v.country);
+  var parts = [flag, v.country];
+  if (v.city) parts.push(v.city);
+  return esc(parts.join(' '));
 }
 
 function truncate(s, n) {
